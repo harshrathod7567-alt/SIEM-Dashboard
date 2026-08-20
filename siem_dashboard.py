@@ -24,6 +24,18 @@ def parse_logs(filename):
     df["datetime"] = pd.to_datetime(df["datetime"])
     return df
 
+def top_offending_ips(df, top_n=5):
+    failed = df[df["status"] == "FAILED"]
+    return failed["ip"].value_counts().head(top_n)
+
+def events_per_hour(df):
+    df["hour"] = df["datetime"].dt.floor("h")
+    return df.groupby(["hour", "status"]).size().unstack(fill_value=0)
+
 df = parse_logs("sample_events.log")
-print(df)
-print(f"\nTotal events: {len(df)}")
+
+print("=== Top Offending IPs (failed logins) ===")
+print(top_offending_ips(df))
+
+print("\n=== Events Per Hour ===")
+print(events_per_hour(df))
